@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Repositories - GitHub OAuth</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fab fa-github"></i>
+                <span>GitHub OAuth App</span>
+            </div>
+            <div class="nav-user">
+                <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="user-avatar">
+                <span class="user-name">{{ user.name }}</span>
+                <a href="/dashboard" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+                <a href="/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </nav>
+        
+        <main class="dashboard-main">
+            <div class="welcome-section">
+                <h1>My GitHub Repositories</h1>
+                <p>Browse and import your repositories to run them in our Docker sandbox</p>
+            </div>
+            
+            <div class="repositories-grid">
+                {% for repo in repositories %}
+                <div class="repo-card">
+                    <div class="repo-header">
+                        <div class="repo-icon">
+                            <i class="fas fa-code-branch"></i>
+                        </div>
+                        <div class="repo-info">
+                            <h3>{{ repo.name }}</h3>
+                            <p class="repo-description">{{ repo.description or 'No description available' }}</p>
+                            <div class="repo-meta">
+                                <span class="repo-language">
+                                    <i class="fas fa-circle"></i>
+                                    {{ repo.language or 'Unknown' }}
+                                </span>
+                                <span class="repo-stars">
+                                    <i class="fas fa-star"></i>
+                                    {{ repo.stargazers_count }}
+                                </span>
+                                <span class="repo-forks">
+                                    <i class="fas fa-code-branch"></i>
+                                    {{ repo.forks_count }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="repo-actions">
+                        <a href="{{ repo.html_url }}" target="_blank" class="btn btn-secondary">
+                            <i class="fab fa-github"></i>
+                            View on GitHub
+                        </a>
+                        <a href="/import/{{ repo.owner.login }}/{{ repo.name }}" class="btn btn-primary">
+                            <i class="fas fa-download"></i>
+                            Import & Run
+                        </a>
+                    </div>
+                    
+                    <div class="repo-footer">
+                        <span class="repo-updated">
+                            <i class="fas fa-clock"></i>
+                            Updated {{ repo.updated_at.split('T')[0] }}
+                        </span>
+                        <span class="repo-size">
+                            <i class="fas fa-database"></i>
+                            {{ (repo.size / 1024) | round(1) }} MB
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if not repositories %}
+            <div class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <h3>No repositories found</h3>
+                <p>You don't have any repositories or they're not accessible.</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+    
+    <script src="{{ url_for('static', path='/script.js') }}"></script>
+</body>
+</html> 

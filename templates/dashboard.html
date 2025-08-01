@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Welcome {{ user.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fab fa-github"></i>
+                <span>GitHub OAuth App</span>
+            </div>
+            <div class="nav-user">
+                <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="user-avatar">
+                <span class="user-name">{{ user.name }}</span>
+                <a href="/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </nav>
+        
+        <main class="dashboard-main">
+            <div class="welcome-section">
+                <h1>Welcome, {{ user.name }}! 👋</h1>
+                <p>You've successfully signed in with GitHub OAuth</p>
+            </div>
+            
+            <div class="user-info-card">
+                <div class="user-header">
+                    <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="large-avatar">
+                    <div class="user-details">
+                        <h2>{{ user.name }}</h2>
+                        <p class="username">@{{ user.username }}</p>
+                        {% if user.email %}
+                        <p class="email">{{ user.email }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="user-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-user"></i>
+                        <div>
+                            <h3>User ID</h3>
+                            <p>{{ user.user_id }}</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fab fa-github"></i>
+                        <div>
+                            <h3>GitHub Username</h3>
+                            <p>{{ user.username }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Secure Authentication</h3>
+                    <p>Your login is secured through GitHub's OAuth 2.0 protocol</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-user-check"></i>
+                    <h3>Verified Account</h3>
+                    <p>Your GitHub account has been verified and authenticated</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>Session Active</h3>
+                    <p>Your session is currently active and secure</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-code-branch"></i>
+                    <h3>Repository Access</h3>
+                    <p>Access and manage your GitHub repositories</p>
+                    <a href="/repositories" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        View Repositories
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-play-circle"></i>
+                    <h3>Replit Environment</h3>
+                    <p>Try the full Replit-like IDE experience</p>
+                    <a href="/demo" class="btn btn-success">
+                        <i class="fas fa-rocket"></i>
+                        Launch Demo
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="{{ url_for('static', path='/script.js') }}"></script>
+</body>
+</html> 

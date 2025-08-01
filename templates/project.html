@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Replit Environment - {{ project_id }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+</head>
+<body class="replit-body">
+    <div class="replit-container">
+        <!-- Top Navigation Bar -->
+        <nav class="replit-navbar">
+            <div class="nav-left">
+                <div class="nav-brand">
+                    <i class="fab fa-github"></i>
+                    <span>Replit Environment</span>
+                </div>
+                <div class="project-info">
+                    <span class="project-name">{{ project_id }}</span>
+                    <span class="project-status" id="projectStatus">Ready</span>
+                </div>
+            </div>
+            <div class="nav-center">
+                <div class="run-controls">
+                    <button id="runBtn" class="btn btn-run">
+                        <i class="fas fa-play"></i>
+                        Run
+                    </button>
+                    <button id="stopBtn" class="btn btn-stop" style="display: none;">
+                        <i class="fas fa-stop"></i>
+                        Stop
+                    </button>
+                    <button id="saveBtn" class="btn btn-save">
+                        <i class="fas fa-save"></i>
+                        Save
+                    </button>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="user-info">
+                    <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="user-avatar">
+                    <span class="user-name">{{ user.name }}</span>
+                </div>
+                <div class="nav-actions">
+                    <a href="/dashboard" class="nav-link" title="Dashboard">
+                        <i class="fas fa-home"></i>
+                    </a>
+                    <a href="/repositories" class="nav-link" title="Repositories">
+                        <i class="fas fa-code-branch"></i>
+                    </a>
+                    <a href="/logout" class="nav-link" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main IDE Layout -->
+        <div class="replit-main">
+            <!-- File Explorer Sidebar -->
+            <div class="file-explorer-sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-folder"></i> Files</h3>
+                    <button id="refreshFiles" class="btn-icon" title="Refresh">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="file-tree" id="fileTree">
+                    {% for file in project_files %}
+                    <div class="file-item" data-file="{{ file.name }}" data-path="{{ file.name }}">
+                        <i class="fas fa-file-code"></i>
+                        <span class="file-name">{{ file.name }}</span>
+                        <span class="file-size">{{ (file.size / 1024) | round(1) }} KB</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Code Editor Area -->
+            <div class="editor-container">
+                <div class="editor-tabs" id="editorTabs">
+                    <div class="tab active" data-file="main.py">
+                        <span>main.py</span>
+                        <button class="tab-close" data-file="main.py">×</button>
+                    </div>
+                </div>
+                <div id="monacoEditor" class="monaco-editor"></div>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="output-panel">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" data-panel="console">
+                        <i class="fas fa-terminal"></i>
+                        Console
+                    </button>
+                    <button class="panel-tab" data-panel="problems">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Problems
+                    </button>
+                    <button class="panel-tab" data-panel="docker">
+                        <i class="fab fa-docker"></i>
+                        Docker
+                    </button>
+                </div>
+                
+                <div class="panel-content">
+                    <!-- Console Panel -->
+                    <div id="consolePanel" class="panel active">
+                        <div class="console-header">
+                            <span>Console Output</span>
+                            <button id="clearConsole" class="btn-icon" title="Clear Console">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div id="consoleOutput" class="console-output">
+                            <div class="console-placeholder">
+                                <i class="fas fa-terminal"></i>
+                                <p>Click "Run" to execute your code</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Problems Panel -->
+                    <div id="problemsPanel" class="panel">
+                        <div class="problems-header">
+                            <span>Problems</span>
+                        </div>
+                        <div id="problemsOutput" class="problems-output">
+                            <div class="problems-placeholder">
+                                <i class="fas fa-check-circle"></i>
+                                <p>No problems found</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Docker Panel -->
+                    <div id="dockerPanel" class="panel">
+                        <div class="docker-header">
+                            <span>Docker Information</span>
+                        </div>
+                        <div class="docker-info">
+                            <div class="docker-stats">
+                                <div class="stat">
+                                    <i class="fas fa-memory"></i>
+                                    <span>Memory: 512MB</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="fas fa-microchip"></i>
+                                    <span>CPU: 1 Core</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Timeout: 30s</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Network: Isolated</span>
+                                </div>
+                            </div>
+                            <div id="dockerLogs" class="docker-logs">
+                                <div class="docker-placeholder">
+                                    <i class="fab fa-docker"></i>
+                                    <p>Docker logs will appear here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editor;
+        let currentFile = 'main.py';
+        let isRunning = false;
+
+        // Initialize Monaco Editor
+        require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
+        require(['vs/editor/editor.main'], function() {
+            editor = monaco.editor.create(document.getElementById('monacoEditor'), {
+                value: 'print("Hello, Replit Environment!")\n\n# Your code here\n',
+                language: 'python',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                fontSize: 14,
+                lineNumbers: 'on',
+                roundedSelection: false,
+                scrollBeyondLastLine: false,
+                readOnly: false,
+                cursorStyle: 'line',
+                minimap: {
+                    enabled: true
+                },
+                wordWrap: 'on'
+            });
+
+            // Load initial file content
+            loadFileContent('main.py');
+        });
+
+        // File management
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileTree = document.getElementById('fileTree');
+            const editorTabs = document.getElementById('editorTabs');
+            const runBtn = document.getElementById('runBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const consoleOutput = document.getElementById('consoleOutput');
+            const clearConsole = document.getElementById('clearConsole');
+            const refreshFiles = document.getElementById('refreshFiles');
+
+            // File tree click handlers
+            fileTree.addEventListener('click', function(e) {
+                const fileItem = e.target.closest('.file-item');
+                if (fileItem) {
+                    const fileName = fileItem.dataset.file;
+                    openFile(fileName);
+                }
+            });
+
+            // Tab click handlers
+            editorTabs.addEventListener('click', function(e) {
+                const tab = e.target.closest('.tab');
+                if (tab) {
+                    const fileName = tab.dataset.file;
+                    if (e.target.classList.contains('tab-close')) {
+                        closeTab(fileName);
+                    } else {
+                        switchToTab(fileName);
+                    }
+                }
+            });
+
+            // Panel tab handlers
+            document.querySelectorAll('.panel-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const panelName = this.dataset.panel;
+                    switchPanel(panelName);
+                });
+            });
+
+            // Run button
+            runBtn.addEventListener('click', runCode);
+            
+            // Stop button
+            stopBtn.addEventListener('click', stopCode);
+            
+            // Save button
+            saveBtn.addEventListener('click', saveCurrentFile);
+            
+            // Clear console
+            clearConsole.addEventListener('click', function() {
+                consoleOutput.innerHTML = '<div class="console-placeholder"><i class="fas fa-terminal"></i><p>Console cleared</p></div>';
+            });
+
+            // Refresh files
+            refreshFiles.addEventListener('click', refreshFileTree);
+        });
+
+        function openFile(fileName) {
+            // Add tab if not exists
+            if (!document.querySelector(`[data-file="${fileName}"]`)) {
+                addTab(fileName);
+            }
+            switchToTab(fileName);
+            loadFileContent(fileName);
+        }
+
+        function addTab(fileName) {
+            const tabsContainer = document.getElementById('editorTabs');
+            const tab = document.createElement('div');
+            tab.className = 'tab';
+            tab.dataset.file = fileName;
+            tab.innerHTML = `
+                <span>${fileName}</span>
+                <button class="tab-close" data-file="${fileName}">×</button>
+            `;
+            tabsContainer.appendChild(tab);
+        }
+
+        function switchToTab(fileName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`[data-file="${fileName}"]`).classList.add('active');
+            currentFile = fileName;
+            
+            // Change editor language based on file extension
+            const extension = fileName.split('.').pop();
+            const languageMap = {
+                'py': 'python',
+                'js': 'javascript',
+                'html': 'html',
+                'css': 'css',
+                'json': 'json',
+                'md': 'markdown',
+                'txt': 'plaintext'
+            };
+            
+            if (editor && languageMap[extension]) {
+                monaco.editor.setModelLanguage(editor.getModel(), languageMap[extension]);
+            }
+        }
+
+        function closeTab(fileName) {
+            const tab = document.querySelector(`[data-file="${fileName}"]`);
+            if (tab) {
+                tab.remove();
+                // Switch to first available tab
+                const firstTab = document.querySelector('.tab');
+                if (firstTab) {
+                    switchToTab(firstTab.dataset.file);
+                }
+            }
+        }
+
+        function switchPanel(panelName) {
+            document.querySelectorAll('.panel-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+            
+            document.querySelector(`[data-panel="${panelName}"]`).classList.add('active');
+            document.getElementById(`${panelName}Panel`).classList.add('active');
+        }
+
+        async function loadFileContent(fileName) {
+            try {
+                const response = await fetch(`/file/{{ project_id }}/${fileName}`);
+                if (response.ok) {
+                    const content = await response.text();
+                    if (editor) {
+                        editor.setValue(content);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading file:', error);
+            }
+        }
+
+        async function saveCurrentFile() {
+            if (!editor) return;
+            
+            const content = editor.getValue();
+            try {
+                const response = await fetch(`/save/{{ project_id }}/${currentFile}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ content: content })
+                });
+                
+                if (response.ok) {
+                    showNotification('File saved successfully!', 'success');
+                } else {
+                    showNotification('Failed to save file', 'error');
+                }
+            } catch (error) {
+                showNotification('Error saving file: ' + error.message, 'error');
+            }
+        }
+
+        async function runCode() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            const runBtn = document.getElementById('runBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const consoleOutput = document.getElementById('consoleOutput');
+            
+            // Save current file first
+            await saveCurrentFile();
+            
+            // Update UI
+            runBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+            document.getElementById('projectStatus').textContent = 'Running';
+            document.getElementById('projectStatus').className = 'project-status running';
+            
+            consoleOutput.innerHTML = '<div class="console-loading"><i class="fas fa-spinner fa-spin"></i> Building and running container...</div>';
+            
+            try {
+                const response = await fetch(`/run/{{ project_id }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    consoleOutput.innerHTML = `
+                        <div class="console-success">
+                            <div class="console-header">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Execution completed successfully</span>
+                            </div>
+                            <pre class="console-stdout">${result.output.stdout || 'No output'}</pre>
+                            ${result.output.stderr ? `<pre class="console-stderr">${result.output.stderr}</pre>` : ''}
+                        </div>
+                    `;
+                    
+                    // Update Docker logs
+                    document.getElementById('dockerLogs').innerHTML = `
+                        <div class="docker-log">
+                            <strong>Container Logs:</strong>
+                            <pre>Return Code: ${result.output.return_code}</pre>
+                            <pre>Execution Time: ${result.execution_time || 'N/A'}s</pre>
+                        </div>
+                    `;
+                } else {
+                    consoleOutput.innerHTML = `
+                        <div class="console-error">
+                            <div class="console-header">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>Execution failed</span>
+                            </div>
+                            <pre>${result.error}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                consoleOutput.innerHTML = `
+                    <div class="console-error">
+                        <div class="console-header">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>Request failed</span>
+                        </div>
+                        <pre>${error.message}</pre>
+                    </div>
+                `;
+            } finally {
+                isRunning = false;
+                runBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'none';
+                document.getElementById('projectStatus').textContent = 'Ready';
+                document.getElementById('projectStatus').className = 'project-status';
+            }
+        }
+
+        function stopCode() {
+            // Implementation for stopping execution
+            isRunning = false;
+            document.getElementById('runBtn').style.display = 'inline-block';
+            document.getElementById('stopBtn').style.display = 'none';
+            document.getElementById('projectStatus').textContent = 'Stopped';
+            document.getElementById('projectStatus').className = 'project-status stopped';
+        }
+
+        async function refreshFileTree() {
+            try {
+                const response = await fetch(`/files/{{ project_id }}`);
+                if (response.ok) {
+                    const files = await response.json();
+                    const fileTree = document.getElementById('fileTree');
+                    fileTree.innerHTML = '';
+                    
+                    files.forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'file-item';
+                        fileItem.dataset.file = file.name;
+                        fileItem.dataset.path = file.name;
+                        fileItem.innerHTML = `
+                            <i class="fas fa-file-code"></i>
+                            <span class="file-name">${file.name}</span>
+                            <span class="file-size">${(file.size / 1024).toFixed(1)} KB</span>
+                        `;
+                        fileTree.appendChild(fileItem);
+                    });
+                }
+            } catch (error) {
+                console.error('Error refreshing files:', error);
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+    
+    <script src="{{ url_for('static', path='/script.js') }}"></script>
+</body>
+</html> 
